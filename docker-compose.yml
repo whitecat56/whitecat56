@@ -1,0 +1,23 @@
+services:
+  bot:
+    build: .
+    env_file: .env
+    depends_on: [postgres, redis]
+    restart: unless-stopped
+    command: sh -c "alembic upgrade head && python -m app.main"
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: music
+      POSTGRES_USER: music
+      POSTGRES_PASSWORD: music
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    ports: ["5432:5432"]
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: [redis_data:/data]
+    ports: ["6379:6379"]
+volumes:
+  postgres_data:
+  redis_data:
